@@ -175,7 +175,7 @@ func extractTarGz(r io.Reader, dest string, fp *ForgePage) error {
 		}
 
 		// check single entry size (to prevent zip bombs)
-		maxSingleFileSizeBytes := config.GetMaxSingeFileSizeBytesForDeployment(fp)
+		maxSingleFileSizeBytes := config.GetMaxSingleFileSizeBytesForDeployment(fp)
 		if header.Size > maxSingleFileSizeBytes {
 			log.Printf("Entry %s has %d bytes (too big), stopping deployment", header.Name, header.Size)
 			return fmt.Errorf("tar entry too large (%d bytes), stopping deployment", header.Size)

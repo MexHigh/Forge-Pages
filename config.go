@@ -111,13 +111,22 @@ func (c *Config) checkAndSetDefaults() error {
 		return err
 	}
 
-	// check limits_per_projects
+	// check limits_per_projects and normalize keys to lowercase so that they
+	// match the lowercased owner/repo lookup keys used by the Get*ForDeployment
+	// helpers (NewForgePage lowercases owner and repo by default).
 	if c.LimitsPerProject != nil {
-		for _, limitsConfig := range c.LimitsPerProject {
+		normalized := make(map[string]*LimitConfig, len(c.LimitsPerProject))
+		for key, limitsConfig := range c.LimitsPerProject {
 			if err := limitsConfig.checkAndSetDefaults(); err != nil {
 				return err
 			}
+			normalizedKey := strings.ToLower(key)
+			if _, dup := normalized[normalizedKey]; dup {
+				return fmt.Errorf("duplicate limits_per_project key after lowercasing: %q", normalizedKey)
+			}
+			normalized[normalizedKey] = limitsConfig
 		}
+		c.LimitsPerProject = normalized
 	}
 
 	return nil
@@ -192,7 +201,7 @@ func (c *Config) GetNumOfTarEntriesForDeployment(fp *ForgePage) int {
 	}
 }
 
-func (c *Config) GetMaxSingeFileSizeBytesForDeployment(fp *ForgePage) int64 {
+func (c *Config) GetMaxSingleFileSizeBytesForDeployment(fp *ForgePage) int64 {
 	if c.LimitsPerProject == nil {
 		return c.Limits.maxSingleFileSizeBytes // global default
 	}

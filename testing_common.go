@@ -1,7 +1,6 @@
 package main
 
 import (
-	"os"
 	"testing"
 )
 
@@ -15,7 +14,7 @@ func SetDefaultTestConfig(t *testing.T) {
 			AuthURL:  "https://forgejo.example.com/auth",
 			TokenURL: "https://forgejo.example.com/token",
 		},
-		ServePath: os.TempDir(),
+		ServePath: t.TempDir(),
 	}
 	if err := config.checkAndSetDefaults(); err != nil {
 		t.Fatalf("error verifying default test config: %v", err)
