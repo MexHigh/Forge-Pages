@@ -66,16 +66,18 @@ func (lc *LimitConfig) checkAndSetDefaults() error {
 	return nil
 }
 
+type OAuthConfig struct {
+	ID       string
+	Secret   string
+	AuthURL  string `yaml:"auth_url"`
+	TokenURL string `yaml:"token_url"`
+}
+
 type Config struct {
-	ForgeURL  string `yaml:"forge_url"`
-	PagesURL  string `yaml:"pages_url"`
-	ServePath string `yaml:"serve_path"`
-	OAuth     struct {
-		ID       string
-		Secret   string
-		AuthURL  string `yaml:"auth_url"`
-		TokenURL string `yaml:"token_url"`
-	} `yaml:"oauth"`
+	ForgeURL         string                  `yaml:"forge_url"`
+	PagesURL         string                  `yaml:"pages_url"`
+	ServePath        string                  `yaml:"serve_path"`
+	OAuth            OAuthConfig             `yaml:"oauth"`
 	Routes           map[string]RouteConfig  `yaml:"routes"`
 	Limits           LimitConfig             `yaml:"limits"`
 	LimitsPerProject map[string]*LimitConfig `yaml:"limits_per_project"`

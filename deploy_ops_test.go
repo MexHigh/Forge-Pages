@@ -37,7 +37,7 @@ func writeTarGz(w io.Writer, files map[string]string) error {
 }
 
 func TestDeployCreatesNewPage(t *testing.T) {
-	config = &Config{ServePath: t.TempDir()}
+	SetDefaultTestConfig(t)
 	fp := NewForgePage("owner", "repo", "")
 
 	var buf bytes.Buffer
@@ -59,7 +59,7 @@ func TestDeployCreatesNewPage(t *testing.T) {
 }
 
 func TestDeployReplacesExistingPage(t *testing.T) {
-	config = &Config{ServePath: t.TempDir()}
+	SetDefaultTestConfig(t)
 	fp := NewForgePage("owner", "repo", "")
 
 	var first bytes.Buffer
@@ -95,7 +95,7 @@ func TestDeployReplacesExistingPage(t *testing.T) {
 }
 
 func TestDeployFailedExtractionKeepsOldPage(t *testing.T) {
-	config = &Config{ServePath: t.TempDir()}
+	SetDefaultTestConfig(t)
 	fp := NewForgePage("owner", "repo", "")
 
 	var first bytes.Buffer
@@ -121,7 +121,7 @@ func TestDeployFailedExtractionKeepsOldPage(t *testing.T) {
 }
 
 func TestDeployAddsProtectionFlag(t *testing.T) {
-	config = &Config{ServePath: t.TempDir()}
+	SetDefaultTestConfig(t)
 	fp := NewForgePage("owner", "repo", "")
 
 	var buf bytes.Buffer
@@ -139,7 +139,7 @@ func TestDeployAddsProtectionFlag(t *testing.T) {
 }
 
 func TestDeployKeepsProtectionFlagFromArchive(t *testing.T) {
-	config = &Config{ServePath: t.TempDir()}
+	SetDefaultTestConfig(t)
 	fp := NewForgePage("owner", "repo", "")
 
 	var buf bytes.Buffer
