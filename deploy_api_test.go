@@ -2,7 +2,9 @@ package main
 
 import (
 	"net/http"
+	"net/http/httptest"
 	"net/url"
+	"strings"
 	"testing"
 )
 
@@ -138,5 +140,35 @@ func TestGetParams_MissingRepo(t *testing.T) {
 	}
 	if err.Error() != "missing parameter: repo" {
 		t.Errorf("error = %q, want %q", err.Error(), "missing parameter: repo")
+	}
+}
+
+func TestHandleNewDeployment_RequestBodyTooLarge(t *testing.T) {
+	SetDefaultTestConfig(t)
+	config.Limits = LimitConfig{MaxDeploymentSizeRaw: "1K"}
+	if err := config.Limits.checkAndSetDefaults(); err != nil {
+		t.Fatalf("unexpected error configuring limits: %v", err)
+	}
+	// skip the forge permission check so no network access is required
+	skip := true
+	skipDeployChecks = &skip
+
+	req := &http.Request{
+		Method: http.MethodPost,
+		URL: &url.URL{
+			RawQuery: url.Values{"repo": []string{"owner/repo"}}.Encode(),
+		},
+		Header:        make(http.Header),
+		Body:          http.NoBody,
+		ContentLength: 1 << 20, // 1 MiB, exceeds the 1 KiB configured limit
+	}
+	rr := httptest.NewRecorder()
+	handleNewDeployment(rr, req)
+
+	if rr.Code != http.StatusRequestEntityTooLarge {
+		t.Errorf("status = %d, want %d", rr.Code, http.StatusRequestEntityTooLarge)
+	}
+	if !strings.Contains(rr.Body.String(), "too large") {
+		t.Errorf("response body = %q, want it to contain %q", rr.Body.String(), "too large")
 	}
 }

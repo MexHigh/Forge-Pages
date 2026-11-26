@@ -7,6 +7,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -156,5 +157,52 @@ func TestDeployKeepsProtectionFlagFromArchive(t *testing.T) {
 
 	if !fp.HasProtectionFlag() {
 		t.Fatalf("protection flag from archive was lost")
+	}
+}
+
+func TestDeployRejectsTooManyEntries(t *testing.T) {
+	SetDefaultTestConfig(t)
+	config.Limits.MaxNumberOfTarEntries = 2
+	fp := NewForgePage("owner", "repo", "")
+
+	var buf bytes.Buffer
+	if err := writeTarGz(&buf, map[string]string{
+		"a.txt": "1",
+		"b.txt": "2",
+		"c.txt": "3",
+	}); err != nil {
+		t.Fatalf("failed to create tar.gz: %v", err)
+	}
+
+	err := fp.Deploy(&buf, false)
+	if err == nil {
+		t.Fatal("expected deploy to fail because the number of entries exceeds the limit")
+	}
+	if !strings.HasPrefix(err.Error(), "upacked more than") {
+		t.Errorf("error = %q, want it to start with %q", err.Error(), "upacked more than")
+	}
+}
+
+func TestDeployRejectsTooLargeSingleFile(t *testing.T) {
+	SetDefaultTestConfig(t)
+	config.Limits = LimitConfig{MaxSingleFileSizeRaw: "10"}
+	if err := config.Limits.checkAndSetDefaults(); err != nil {
+		t.Fatalf("unexpected error configuring limits: %v", err)
+	}
+	fp := NewForgePage("owner", "repo", "")
+
+	var buf bytes.Buffer
+	if err := writeTarGz(&buf, map[string]string{
+		"big.txt": strings.Repeat("x", 100),
+	}); err != nil {
+		t.Fatalf("failed to create tar.gz: %v", err)
+	}
+
+	err := fp.Deploy(&buf, false)
+	if err == nil {
+		t.Fatal("expected deploy to fail because a single entry exceeds the size limit")
+	}
+	if !strings.HasPrefix(err.Error(), "tar entry too large") {
+		t.Errorf("error = %q, want it to start with %q", err.Error(), "tar entry too large")
 	}
 }
