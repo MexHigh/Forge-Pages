@@ -3,26 +3,27 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
-func TestConfig_SetDefaults(t *testing.T) {
+func TestConfig_CheckAndSetDefaults(t *testing.T) {
 	tests := []struct {
-		name        string
-		config      Config
-		expectError bool
+		name          string
+		config        Config
+		expectError   bool
 		errorContains string
 	}{
 		{
-			name:        "missing forge_url",
-			config:      Config{},
-			expectError: true,
+			name:          "missing forge_url",
+			config:        Config{},
+			expectError:   true,
 			errorContains: "forge_url",
 		},
 		{
-			name: "missing pages_url",
-			config: Config{ForgeURL: "https://forge.example.com"},
-			expectError: true,
+			name:          "missing pages_url",
+			config:        Config{ForgeURL: "https://forge.example.com"},
+			expectError:   true,
 			errorContains: "pages_url",
 		},
 		{
@@ -31,7 +32,7 @@ func TestConfig_SetDefaults(t *testing.T) {
 				ForgeURL: "https://forge.example.com",
 				PagesURL: "https://pages.example.com",
 			},
-			expectError: true,
+			expectError:   true,
 			errorContains: "oidc.id",
 		},
 		{
@@ -39,16 +40,11 @@ func TestConfig_SetDefaults(t *testing.T) {
 			config: Config{
 				ForgeURL: "https://forge.example.com",
 				PagesURL: "https://pages.example.com",
-				OAuth: struct {
-					ID       string
-					Secret   string
-					AuthURL  string `yaml:"auth_url"`
-					TokenURL string `yaml:"token_url"`
-				}{
+				OAuth: OAuthConfig{
 					ID: "client-id",
 				},
 			},
-			expectError: true,
+			expectError:   true,
 			errorContains: "oidc.secret",
 		},
 		{
@@ -56,17 +52,12 @@ func TestConfig_SetDefaults(t *testing.T) {
 			config: Config{
 				ForgeURL: "https://forge.example.com",
 				PagesURL: "https://pages.example.com",
-				OAuth: struct {
-					ID       string
-					Secret   string
-					AuthURL  string `yaml:"auth_url"`
-					TokenURL string `yaml:"token_url"`
-				}{
+				OAuth: OAuthConfig{
 					ID:     "client-id",
 					Secret: "client-secret",
 				},
 			},
-			expectError: true,
+			expectError:   true,
 			errorContains: "oidc.auth_url",
 		},
 		{
@@ -74,18 +65,13 @@ func TestConfig_SetDefaults(t *testing.T) {
 			config: Config{
 				ForgeURL: "https://forge.example.com",
 				PagesURL: "https://pages.example.com",
-				OAuth: struct {
-					ID       string
-					Secret   string
-					AuthURL  string `yaml:"auth_url"`
-					TokenURL string `yaml:"token_url"`
-				}{
+				OAuth: OAuthConfig{
 					ID:      "client-id",
 					Secret:  "client-secret",
 					AuthURL: "https://auth.example.com",
 				},
 			},
-			expectError: true,
+			expectError:   true,
 			errorContains: "oidc.token_url",
 		},
 		{
@@ -94,12 +80,7 @@ func TestConfig_SetDefaults(t *testing.T) {
 				ForgeURL:  "https://forge.example.com",
 				PagesURL:  "https://pages.example.com",
 				ServePath: "/srv/pages",
-				OAuth: struct {
-					ID       string
-					Secret   string
-					AuthURL  string `yaml:"auth_url"`
-					TokenURL string `yaml:"token_url"`
-				}{
+				OAuth: OAuthConfig{
 					ID:       "client-id",
 					Secret:   "client-secret",
 					AuthURL:  "https://auth.example.com",
@@ -113,12 +94,7 @@ func TestConfig_SetDefaults(t *testing.T) {
 			config: Config{
 				ForgeURL: "https://forge.example.com",
 				PagesURL: "https://pages.example.com",
-				OAuth: struct {
-					ID       string
-					Secret   string
-					AuthURL  string `yaml:"auth_url"`
-					TokenURL string `yaml:"token_url"`
-				}{
+				OAuth: OAuthConfig{
 					ID:       "client-id",
 					Secret:   "client-secret",
 					AuthURL:  "https://auth.example.com",
@@ -131,10 +107,12 @@ func TestConfig_SetDefaults(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			err := tt.config.setDefaults()
+			err := tt.config.checkAndSetDefaults()
 			if tt.expectError {
 				if err == nil {
 					t.Errorf("expected error containing %q, got nil", tt.errorContains)
+				} else if !strings.Contains(err.Error(), tt.errorContains) {
+					t.Errorf("error = %q, want it to contain %q", err.Error(), tt.errorContains)
 				}
 			} else {
 				if err != nil {
@@ -149,12 +127,7 @@ func TestConfig_DefaultServePath(t *testing.T) {
 	c := Config{
 		ForgeURL: "https://forge.example.com",
 		PagesURL: "https://pages.example.com",
-		OAuth: struct {
-			ID       string
-			Secret   string
-			AuthURL  string `yaml:"auth_url"`
-			TokenURL string `yaml:"token_url"`
-		}{
+		OAuth: OAuthConfig{
 			ID:       "client-id",
 			Secret:   "client-secret",
 			AuthURL:  "https://auth.example.com",
@@ -162,7 +135,7 @@ func TestConfig_DefaultServePath(t *testing.T) {
 		},
 	}
 
-	if err := c.setDefaults(); err != nil {
+	if err := c.checkAndSetDefaults(); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 

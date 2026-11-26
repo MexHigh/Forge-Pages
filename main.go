@@ -22,8 +22,7 @@ var sessionManager *scs.SessionManager
 
 // consts
 const (
-	pagesBind          = "0.0.0.0:8080"
-	maxDeploySizeBytes = 20971520 // 20 MB
+	pagesBind = "0.0.0.0:8080"
 )
 
 func init() {
@@ -62,10 +61,7 @@ func main() {
 	mux.Handle("/login", withAuth(handleLogin))
 	mux.Handle("/callback", withAuth(handleCallback))
 	// api routes
-	mux.Handle("/deploy", http.MaxBytesHandler( // does not need a session
-		http.HandlerFunc(handleDeploy),
-		maxDeploySizeBytes,
-	))
+	mux.Handle("/deploy", http.HandlerFunc(handleDeploy)) // does not need a session
 	// pages route
 	mux.Handle("/", withAuth(handlePage))
 

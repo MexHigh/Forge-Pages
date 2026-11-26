@@ -86,7 +86,7 @@ func (fp *ForgePage) Deploy(r io.Reader, protect bool) error {
 	}
 
 	// extract into staging area
-	if err := extractTarGz(r, staging); err != nil {
+	if err := extractTarGz(r, staging, fp); err != nil {
 		_ = os.RemoveAll(staging)
 		return err
 	}
@@ -145,15 +145,10 @@ func atomicReplace(dest, source string) error {
 	return nil
 }
 
-const (
-	maxTarEntrySizeBytes = 5_242_880 // 5 MB
-	maxNumOfTarEntries   = 2_500
-)
-
-func extractTarGz(r io.Reader, dest string) error {
+func extractTarGz(r io.Reader, dest string, fp *ForgePage) error {
 	// gzip reader
 	gz, err := gzip.NewReader(r)
-	if err != nil {
+	if err != nil { // this may happen due to the io.LimitReader
 		return err
 	}
 	defer gz.Close()
@@ -167,18 +162,21 @@ func extractTarGz(r io.Reader, dest string) error {
 		if err == io.EOF {
 			break
 		}
-		if err != nil {
+		if err != nil { // this may happen due to the io.LimitReader (io.ErrUnexpectedEOF)
 			return err
 		}
 
 		totalFiles++
+
+		maxNumOfTarEntries := config.GetNumOfTarEntriesForDeployment(fp)
 		if totalFiles > maxNumOfTarEntries {
 			log.Printf("Unpacked more than %d files, stopping deployment", maxNumOfTarEntries)
 			return fmt.Errorf("upacked more than %d files, stopping deployment", maxNumOfTarEntries)
 		}
 
 		// check single entry size (to prevent zip bombs)
-		if header.Size > maxTarEntrySizeBytes {
+		maxSingleFileSizeBytes := config.GetMaxSingleFileSizeBytesForDeployment(fp)
+		if header.Size > maxSingleFileSizeBytes {
 			log.Printf("Entry %s has %d bytes (too big), stopping deployment", header.Name, header.Size)
 			return fmt.Errorf("tar entry too large (%d bytes), stopping deployment", header.Size)
 		}

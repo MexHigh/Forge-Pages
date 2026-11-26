@@ -7,9 +7,8 @@ import (
 )
 
 func TestGetFullURL_BuildsFromConfig(t *testing.T) {
-	config = &Config{
-		PagesURL: "https://pages.example.com",
-	}
+	SetDefaultTestConfig(t)
+	config.PagesURL = "https://pages.example.com"
 
 	tests := []struct {
 		name        string
@@ -60,11 +59,10 @@ func TestGetFullURL_BuildsFromConfig(t *testing.T) {
 }
 
 func TestGetFullURL_CustomRoute(t *testing.T) {
-	config = &Config{
-		PagesURL: "https://pages.example.com",
-		Routes: map[string]RouteConfig{
-			"custom.example.com": {Owner: "leon", Repo: "site"},
-		},
+	SetDefaultTestConfig(t)
+	config.PagesURL = "https://pages.example.com"
+	config.Routes = map[string]RouteConfig{
+		"custom.example.com": {Owner: "leon", Repo: "site"},
 	}
 
 	u, _ := url.Parse("/asset.css")
@@ -82,9 +80,8 @@ func TestGetFullURL_CustomRoute(t *testing.T) {
 }
 
 func TestGetFullURL_HTTPConfig(t *testing.T) {
-	config = &Config{
-		PagesURL: "http://pages.example.com",
-	}
+	SetDefaultTestConfig(t)
+	config.PagesURL = "http://pages.example.com"
 
 	u, _ := url.Parse("/")
 	r := &http.Request{

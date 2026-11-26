@@ -12,3 +12,16 @@ routes:
   mydomain.com:
     owner: myorg
     repo: myproject
+
+# Optional: Default size limits for all deployments
+limits:
+  max_deployment_size: 20MB
+  max_number_of_tar_entries: 2500
+  max_single_file_size: 5MB
+
+# Optional: Size limits per project 
+limits_per_projects:
+  myorg/myproject:
+    max_deployment_size: 50MB
+    max_number_of_tar_entries: 10000
+    max_single_file_size: 10MB
