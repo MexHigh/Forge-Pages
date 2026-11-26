@@ -14,12 +14,14 @@ func handleDeploy(w http.ResponseWriter, r *http.Request) {
 
 	switch r.Method {
 	case http.MethodPost:
+		// check host
 		if r.Host != config.GetPagesURLHostOnly() {
 			log.Printf("Hit deploy route on non-root subdomain: %s", r.Host)
 			w.WriteHeader(http.StatusBadRequest)
 			w.Write([]byte("Bad request: use deploy route on configured root domain"))
 			return
 		}
+		// pass to newDeployment handler
 		handleNewDeployment(w, r)
 	case http.MethodDelete:
 		handleDeleteDeployment(w, r)
@@ -70,9 +72,17 @@ func handleNewDeployment(w http.ResponseWriter, r *http.Request) {
 	}
 	forgePage := NewForgePage(repoParts[0], repoParts[1], addBasePath)
 
+	// check if deployment size is within limits and create an io.LimitedReader
+	if r.ContentLength > config.GetMaxDeploymentSizeForDeployment(forgePage) {
+		w.WriteHeader(http.StatusRequestEntityTooLarge)
+		w.Write([]byte("Bad request: request body too large for the configured limits"))
+		return
+	}
+	lr := config.GetLimitReaderForDeployment(forgePage, r.Body)
+
 	// deploy with staging and rollback on failure
 	log.Printf("Deploying to page path %s", forgePage.StoragePath)
-	if err := forgePage.Deploy(r.Body, protect); err != nil {
+	if err := forgePage.Deploy(lr, protect); err != nil {
 		log.Printf("Error while deploying: %s", err.Error())
 		// filter some errors to send accurate codes
 		if strings.HasPrefix(err.Error(), "tar entry too large") || strings.HasPrefix(err.Error(), "upacked more than") {

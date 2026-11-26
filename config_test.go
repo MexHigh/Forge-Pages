@@ -8,21 +8,21 @@ import (
 
 func TestConfig_SetDefaults(t *testing.T) {
 	tests := []struct {
-		name        string
-		config      Config
-		expectError bool
+		name          string
+		config        Config
+		expectError   bool
 		errorContains string
 	}{
 		{
-			name:        "missing forge_url",
-			config:      Config{},
-			expectError: true,
+			name:          "missing forge_url",
+			config:        Config{},
+			expectError:   true,
 			errorContains: "forge_url",
 		},
 		{
-			name: "missing pages_url",
-			config: Config{ForgeURL: "https://forge.example.com"},
-			expectError: true,
+			name:          "missing pages_url",
+			config:        Config{ForgeURL: "https://forge.example.com"},
+			expectError:   true,
 			errorContains: "pages_url",
 		},
 		{
@@ -31,7 +31,7 @@ func TestConfig_SetDefaults(t *testing.T) {
 				ForgeURL: "https://forge.example.com",
 				PagesURL: "https://pages.example.com",
 			},
-			expectError: true,
+			expectError:   true,
 			errorContains: "oidc.id",
 		},
 		{
@@ -48,7 +48,7 @@ func TestConfig_SetDefaults(t *testing.T) {
 					ID: "client-id",
 				},
 			},
-			expectError: true,
+			expectError:   true,
 			errorContains: "oidc.secret",
 		},
 		{
@@ -66,7 +66,7 @@ func TestConfig_SetDefaults(t *testing.T) {
 					Secret: "client-secret",
 				},
 			},
-			expectError: true,
+			expectError:   true,
 			errorContains: "oidc.auth_url",
 		},
 		{
@@ -85,7 +85,7 @@ func TestConfig_SetDefaults(t *testing.T) {
 					AuthURL: "https://auth.example.com",
 				},
 			},
-			expectError: true,
+			expectError:   true,
 			errorContains: "oidc.token_url",
 		},
 		{
@@ -131,7 +131,7 @@ func TestConfig_SetDefaults(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			err := tt.config.setDefaults()
+			err := tt.config.checkAndSetDefaults()
 			if tt.expectError {
 				if err == nil {
 					t.Errorf("expected error containing %q, got nil", tt.errorContains)
@@ -162,7 +162,7 @@ func TestConfig_DefaultServePath(t *testing.T) {
 		},
 	}
 
-	if err := c.setDefaults(); err != nil {
+	if err := c.checkAndSetDefaults(); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
