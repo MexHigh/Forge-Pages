@@ -3,10 +3,11 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
-func TestConfig_SetDefaults(t *testing.T) {
+func TestConfig_CheckAndSetDefaults(t *testing.T) {
 	tests := []struct {
 		name          string
 		config        Config
@@ -39,12 +40,7 @@ func TestConfig_SetDefaults(t *testing.T) {
 			config: Config{
 				ForgeURL: "https://forge.example.com",
 				PagesURL: "https://pages.example.com",
-				OAuth: struct {
-					ID       string
-					Secret   string
-					AuthURL  string `yaml:"auth_url"`
-					TokenURL string `yaml:"token_url"`
-				}{
+				OAuth: OAuthConfig{
 					ID: "client-id",
 				},
 			},
@@ -56,12 +52,7 @@ func TestConfig_SetDefaults(t *testing.T) {
 			config: Config{
 				ForgeURL: "https://forge.example.com",
 				PagesURL: "https://pages.example.com",
-				OAuth: struct {
-					ID       string
-					Secret   string
-					AuthURL  string `yaml:"auth_url"`
-					TokenURL string `yaml:"token_url"`
-				}{
+				OAuth: OAuthConfig{
 					ID:     "client-id",
 					Secret: "client-secret",
 				},
@@ -74,12 +65,7 @@ func TestConfig_SetDefaults(t *testing.T) {
 			config: Config{
 				ForgeURL: "https://forge.example.com",
 				PagesURL: "https://pages.example.com",
-				OAuth: struct {
-					ID       string
-					Secret   string
-					AuthURL  string `yaml:"auth_url"`
-					TokenURL string `yaml:"token_url"`
-				}{
+				OAuth: OAuthConfig{
 					ID:      "client-id",
 					Secret:  "client-secret",
 					AuthURL: "https://auth.example.com",
@@ -94,12 +80,7 @@ func TestConfig_SetDefaults(t *testing.T) {
 				ForgeURL:  "https://forge.example.com",
 				PagesURL:  "https://pages.example.com",
 				ServePath: "/srv/pages",
-				OAuth: struct {
-					ID       string
-					Secret   string
-					AuthURL  string `yaml:"auth_url"`
-					TokenURL string `yaml:"token_url"`
-				}{
+				OAuth: OAuthConfig{
 					ID:       "client-id",
 					Secret:   "client-secret",
 					AuthURL:  "https://auth.example.com",
@@ -113,12 +94,7 @@ func TestConfig_SetDefaults(t *testing.T) {
 			config: Config{
 				ForgeURL: "https://forge.example.com",
 				PagesURL: "https://pages.example.com",
-				OAuth: struct {
-					ID       string
-					Secret   string
-					AuthURL  string `yaml:"auth_url"`
-					TokenURL string `yaml:"token_url"`
-				}{
+				OAuth: OAuthConfig{
 					ID:       "client-id",
 					Secret:   "client-secret",
 					AuthURL:  "https://auth.example.com",
@@ -135,6 +111,8 @@ func TestConfig_SetDefaults(t *testing.T) {
 			if tt.expectError {
 				if err == nil {
 					t.Errorf("expected error containing %q, got nil", tt.errorContains)
+				} else if !strings.Contains(err.Error(), tt.errorContains) {
+					t.Errorf("error = %q, want it to contain %q", err.Error(), tt.errorContains)
 				}
 			} else {
 				if err != nil {
@@ -149,12 +127,7 @@ func TestConfig_DefaultServePath(t *testing.T) {
 	c := Config{
 		ForgeURL: "https://forge.example.com",
 		PagesURL: "https://pages.example.com",
-		OAuth: struct {
-			ID       string
-			Secret   string
-			AuthURL  string `yaml:"auth_url"`
-			TokenURL string `yaml:"token_url"`
-		}{
+		OAuth: OAuthConfig{
 			ID:       "client-id",
 			Secret:   "client-secret",
 			AuthURL:  "https://auth.example.com",
